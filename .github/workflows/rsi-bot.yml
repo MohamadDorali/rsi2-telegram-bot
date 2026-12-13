@@ -1,0 +1,56 @@
+name: RSI(2) Extremes Telegram Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      ignore_quiet_hours:
+        description: 'Ignore 00:00-08:00 Asia/Tehran quiet hours'
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Run scan without sending Telegram messages'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore deduplication state
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: rsi-state-${{ github.run_id }}
+          restore-keys: |
+            rsi-state-
+
+      - name: Run RSI(2) scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
+          IGNORE_QUIET_HOURS: ${{ inputs.ignore_quiet_hours == true && 'true' || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: node src/index.js
+
+      - name: Save deduplication state
+        if: always() && hashFiles('state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: rsi-state-${{ github.run_id }}

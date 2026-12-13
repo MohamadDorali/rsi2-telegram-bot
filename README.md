@@ -1,0 +1,31 @@
+# RSI(2) Extremes Telegram Bot
+
+Automated GitHub Actions scanner that monitors **46 financial instruments** across **4H, 1D, and 1W** timeframes using TradingView WebSocket data (`@mathieuc/tradingview`) and sends Telegram alerts whenever a closed candle finishes with **RSI(2) > 90** (overbought) or **RSI(2) < 10** (oversold).
+
+## Covered Assets (46 Total)
+- **Forex (28 pairs):** All 7 majors and 21 crosses (`OANDA:*`)
+- **Metals (6):** Gold, Silver, Copper, Platinum, Palladium, Nickel
+- **Agricultural Commodities (5):** Wheat, Soybeans, Corn, Cocoa, Coffee
+- **Oil (2):** Brent (`TVC:UKOIL`), WTI (`TVC:USOIL`)
+- **Crypto (2):** Bitcoin (`BINANCE:BTCUSDT`), Ethereum (`BINANCE:ETHUSDT`)
+- **Indices (3):** Nasdaq 100, S&P 500, DAX
+
+## Architecture & Scheduling
+- **Zero broker API keys required:** Fetches OHLCV bars via TradingView's public WebSocket.
+- **Exact Wilder's RSI(2):** Drops currently forming candles and computes Wilder's RMA RSI on closed bars only.
+- **Quiet Hours:** Automatically skips scans between `00:00` and `08:00` `Asia/Tehran` (IRST) unless manually triggered with `ignore_quiet_hours: true`.
+- **Deduplication:** Persists alerted candle timestamps in GitHub Actions cache (`state.json`) so the same candle close is never alerted twice.
+- **Telegram Safety:** Only invokes `sendMessage` (never `getUpdates` or `setWebhook`), preventing conflicts with other bots sharing the same bot token.
+- **Trigger:** Invoked via `workflow_dispatch` from `cron-job.org` at exact candle-close offsets in `Asia/Tehran`.
+
+## Required GitHub Secrets
+- `TELEGRAM_BOT_TOKEN`: Telegram bot token from `@BotFather`
+- `TELEGRAM_CHAT_IDS`: Comma-separated Telegram chat IDs
+
+## Local Commands
+```bash
+npm install
+npm test
+npm run verify-symbols
+npm run dry-run
+```
