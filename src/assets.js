@@ -30,15 +30,34 @@ const FOREX_PAIRS = [
   'NZDJPY', 'NZDCHF', 'NZDCAD',
   'CADJPY', 'CADCHF',
   'CHFJPY',
+  'EURHKD', 'EURMXN', 'EURPLN', 'EURSGD',
+  'GBPSEK', 'GBPSGD',
+  'USDDKK', 'USDHKD', 'USDNOK', 'USDSEK', 'USDSGD', 'USDBRL',
 ];
 
-const forexAssets = FOREX_PAIRS.map((pair) => ({
-  id: pair,
-  name: `${pair.slice(0, 3)}/${pair.slice(3)}`,
-  category: 'Forex',
-  symbol: `OANDA:${pair}`,
-  fallbacks: [`FX:${pair}`, `PEPPERSTONE:${pair}`],
-}));
+const FOREX_PRIMARY_OVERRIDES = {
+  EURMXN: 'PEPPERSTONE:EURMXN',
+  GBPSEK: 'PEPPERSTONE:GBPSEK',
+  USDBRL: 'PEPPERSTONE:USDBRL',
+};
+
+const forexAssets = FOREX_PAIRS.map((pair) => {
+  const primary = FOREX_PRIMARY_OVERRIDES[pair] || `OANDA:${pair}`;
+  const candidates = [
+    `OANDA:${pair}`,
+    `FX:${pair}`,
+    `PEPPERSTONE:${pair}`,
+    `FX_IDC:${pair}`,
+    `CAPITALCOM:${pair}`,
+  ];
+  return {
+    id: pair,
+    name: `${pair.slice(0, 3)}/${pair.slice(3)}`,
+    category: 'Forex',
+    symbol: primary,
+    fallbacks: candidates.filter((s) => s !== primary),
+  };
+});
 
 const OTHER_ASSETS = [
   // Metals (6)

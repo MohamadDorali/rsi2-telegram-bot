@@ -1,9 +1,9 @@
 # RSI(2) Extremes Telegram Bot
 
-Automated GitHub Actions scanner that monitors **46 financial instruments** across **4H, 1D, and 1W** timeframes using TradingView WebSocket data (`@mathieuc/tradingview`) and sends Telegram alerts whenever a closed candle finishes with **RSI(2) > 90** (overbought) or **RSI(2) < 10** (oversold).
+Automated GitHub Actions scanner that monitors **58 financial instruments** across **4H, 1D, and 1W** timeframes using TradingView WebSocket data (`@mathieuc/tradingview`) and sends Telegram alerts whenever a closed candle finishes with **RSI(2) > 90** (overbought) or **RSI(2) < 10** (oversold).
 
-## Covered Assets (46 Total)
-- **Forex (28 pairs):** All 7 majors and 21 crosses (`OANDA:*`)
+## Covered Assets (58 Total)
+- **Forex (40 pairs):** All 7 majors, 21 crosses, and 12 exotic pairs (`OANDA:*` / TradingView feeds)
 - **Metals (6):** Gold, Silver, Copper, Platinum, Palladium, Nickel
 - **Agricultural Commodities (5):** Wheat, Soybeans, Corn, Cocoa, Coffee
 - **Oil (2):** Brent (`TVC:UKOIL`), WTI (`TVC:USOIL`)

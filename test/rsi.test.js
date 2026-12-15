@@ -6,12 +6,12 @@ const { calculateRSI, extractClosedCandles } = require('../src/rsi');
 const { formatAlertMessages, escapeHtml } = require('../src/telegram');
 const { getIranTimeInfo } = require('../src/index');
 
-test('assets list contains exactly 46 assets and 3 timeframes', () => {
-  assert.equal(ASSETS.length, 46);
+test('assets list contains exactly 58 assets and 3 timeframes', () => {
+  assert.equal(ASSETS.length, 58);
   assert.equal(TIMEFRAMES.length, 3);
 
   const forexCount = ASSETS.filter((a) => a.category === 'Forex').length;
-  assert.equal(forexCount, 28);
+  assert.equal(forexCount, 40);
 });
 
 test('calculateRSI(closes, 2) returns 100 for strictly rising closes', () => {

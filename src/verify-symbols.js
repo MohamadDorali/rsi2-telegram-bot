@@ -26,7 +26,7 @@ async function verify() {
     process.exit(1);
   }
 
-  console.log('\nAll 46 assets verified across 4H, 1D, and 1W!');
+  console.log(`\nAll ${ASSETS.length} assets verified across 4H, 1D, and 1W!`);
   process.exit(0);
 }
 
