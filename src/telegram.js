@@ -27,7 +27,7 @@ function formatPrice(price) {
 }
 
 /**
- * Format RSI(2) alerts grouped by timeframe (4H, 1D, 1W) and condition (>90 / <10).
+ * Format simultaneous RSI(2) & RSI(14) alerts grouped by timeframe (4H, 1D, 1W) and condition.
  * Splits into multiple messages if content exceeds Telegram's 4096-char limit.
  *
  * @param {Array} alerts
@@ -37,7 +37,7 @@ function formatPrice(price) {
 function formatAlertMessages(alerts, iranTimeStr) {
   if (!alerts || alerts.length === 0) return [];
 
-  const header = `📊 <b>هشدار اشباع RSI(2)</b>\n🕒 <i>${escapeHtml(iranTimeStr)} (به وقت ایران)</i>`;
+  const header = `📊 <b>هشدار اشباع همزمان RSI(2) و RSI(14)</b>\n🕒 <i>${escapeHtml(iranTimeStr)} (به وقت ایران)</i>`;
   const timeframeOrder = ['240', 'D', 'W'];
   const timeframeTitles = {
     '240': '⏱ تایم‌فریم ۴ ساعته (4H)',
@@ -54,26 +54,26 @@ function formatAlertMessages(alerts, iranTimeStr) {
     lines.push(`\n<b>${timeframeTitles[tfCode]}</b>`);
 
     const overbought = tfAlerts
-      .filter((a) => a.rsi > 90)
-      .sort((a, b) => b.rsi - a.rsi);
+      .filter((a) => a.rsi2 > 90 && a.rsi14 > 70)
+      .sort((a, b) => b.rsi2 - a.rsi2);
     const oversold = tfAlerts
-      .filter((a) => a.rsi < 10)
-      .sort((a, b) => a.rsi - b.rsi);
+      .filter((a) => a.rsi2 < 10 && a.rsi14 < 30)
+      .sort((a, b) => a.rsi2 - b.rsi2);
 
     if (overbought.length > 0) {
-      lines.push('🔴 <b>اشباع خرید (RSI &gt; 90):</b>');
+      lines.push('🔴 <b>اشباع خرید (RSI2 &gt; 90 و RSI14 &gt; 70):</b>');
       for (const item of overbought) {
         lines.push(
-          `• <b>${escapeHtml(item.asset.name)}</b> — RSI: <code>${item.rsi.toFixed(2)}</code> | Close: <code>${formatPrice(item.close)}</code>`,
+          `• <b>${escapeHtml(item.asset.name)}</b> — RSI(2): <code>${item.rsi2.toFixed(2)}</code> | RSI(14): <code>${item.rsi14.toFixed(2)}</code> | Close: <code>${formatPrice(item.close)}</code>`,
         );
       }
     }
 
     if (oversold.length > 0) {
-      lines.push('🟢 <b>اشباع فروش (RSI &lt; 10):</b>');
+      lines.push('🟢 <b>اشباع فروش (RSI2 &lt; 10 و RSI14 &lt; 30):</b>');
       for (const item of oversold) {
         lines.push(
-          `• <b>${escapeHtml(item.asset.name)}</b> — RSI: <code>${item.rsi.toFixed(2)}</code> | Close: <code>${formatPrice(item.close)}</code>`,
+          `• <b>${escapeHtml(item.asset.name)}</b> — RSI(2): <code>${item.rsi2.toFixed(2)}</code> | RSI(14): <code>${item.rsi14.toFixed(2)}</code> | Close: <code>${formatPrice(item.close)}</code>`,
         );
       }
     }

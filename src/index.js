@@ -50,6 +50,19 @@ function saveState(state) {
   fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
 }
 
+/**
+ * Classify simultaneous RSI(2) and RSI(14) extreme condition.
+ *
+ * @param {number} rsi2
+ * @param {number} rsi14
+ * @returns {'overbought' | 'oversold' | null}
+ */
+function classifySignal(rsi2, rsi14) {
+  if (rsi2 > 90 && rsi14 > 70) return 'overbought';
+  if (rsi2 < 10 && rsi14 < 30) return 'oversold';
+  return null;
+}
+
 async function main() {
   const args = new Set(process.argv.slice(2));
   const dryRun = args.has('--dry-run') || process.env.DRY_RUN === 'true';
@@ -80,8 +93,8 @@ async function main() {
 
   const alerts = [];
   for (const item of results) {
-    const isExtreme = item.rsi > 90 || item.rsi < 10;
-    if (!isExtreme) continue;
+    const signal = classifySignal(item.rsi2, item.rsi14);
+    if (!signal) continue;
 
     const key = `${item.asset.id}|${item.timeframe.code}`;
     const lastAlertedTime = Number(state[key] || 0);
@@ -95,10 +108,10 @@ async function main() {
       continue;
     }
 
-    alerts.push(item);
+    alerts.push({ ...item, signal });
   }
 
-  console.log(`Found ${alerts.length} new RSI(2) extreme alerts (>90 or <10).`);
+  console.log(`Found ${alerts.length} new combined RSI(2) & RSI(14) extreme alerts.`);
 
   if (alerts.length > 0) {
     const messages = formatAlertMessages(alerts, iranTime.formatted);
@@ -150,5 +163,6 @@ if (require.main === module) {
 
 module.exports = {
   getIranTimeInfo,
+  classifySignal,
   main,
 };

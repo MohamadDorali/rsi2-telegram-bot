@@ -3,7 +3,7 @@ const { calculateRSI, extractClosedCandles } = require('./rsi');
 
 const DEFAULT_TIMEOUT_MS = 12000;
 const DEFAULT_CONCURRENCY = 4;
-const CANDLE_RANGE = 100;
+const CANDLE_RANGE = 250;
 const MIN_REQUIRED_CANDLES = 20;
 
 /**
@@ -160,13 +160,15 @@ async function scanAll(assets, timeframes, options = {}) {
           nowSec,
         );
         const closes = closedCandles.map((c) => c.close);
-        const rsi = calculateRSI(closes, 2);
+        const rsi2 = calculateRSI(closes, 2);
+        const rsi14 = calculateRSI(closes, 14);
 
         results.push({
           asset,
           timeframe,
           symbolUsed,
-          rsi,
+          rsi2,
+          rsi14,
           close: latestClosed.close,
           candleTime: latestClosed.time,
           candleCount: closedCandles.length,
